@@ -123,6 +123,7 @@ type alias GameModel =
     , discardPile : Deck
     , weapon : Maybe CurrentWeapon
     , hasHealed : Bool
+    , log : List String
     }
 
 
@@ -143,12 +144,13 @@ type RoomState
 
 
 type alias ReadyToPlayState =
-    { cards : List ( ScoundrelCard, Bool )
+    { cards : List ScoundrelCard
+    , selectedCard : Maybe ScoundrelCard
     }
 
 
 type alias PlayedCardState =
-    { played : ScoundrelCard, remaining : List ( ScoundrelCard, Bool ) }
+    { played : ScoundrelCard, remaining : List ScoundrelCard, selectedCard : Maybe ScoundrelCard }
 
 
 type Msg

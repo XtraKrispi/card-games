@@ -57,6 +57,14 @@ gameView model =
             , div [ class "w-1/2" ] [ healthSection model.health ]
             ]
         , actions model
+        , div [ class "absolute left-4 w-1/8 p-4" ]
+            [ div [ class "text-white" ] [ text "Log" ]
+            , div [ class "bg-white h-24 scroll-auto overflow-auto rounded-md" ]
+                [ model.log
+                    |> List.map (\s -> div [] [ text s ])
+                    |> div []
+                ]
+            ]
         ]
 
 
@@ -66,10 +74,7 @@ actions model =
         selectedCard =
             case model.room of
                 ReadyToPlay r ->
-                    r.cards
-                        |> List.filter Tuple.second
-                        |> List.head
-                        |> Maybe.map Tuple.first
+                    r.selectedCard
 
                 _ ->
                     Nothing
@@ -109,7 +114,7 @@ actions model =
                         , case model.weapon of
                             Just w ->
                                 -- Check if the weapon would work against this monster
-                                if True then
+                                if w.weaponCard.damage >= monsterCard.damage then
                                     button
                                         [ classList
                                             [ ( "opacity-0", ME.isNothing selectedCard )
@@ -186,47 +191,51 @@ healthSection (Health health) =
 room : RoomState -> Html GameMsg
 room roomState =
     let
-        cards =
+        ( cards, selectedCard ) =
             case roomState of
                 NotStarted ->
-                    [ Nothing, Nothing, Nothing, Nothing ]
+                    ( [ Nothing, Nothing, Nothing, Nothing ], Nothing )
 
                 DealingFirstCard ->
-                    [ Nothing, Nothing, Nothing, Nothing ]
+                    ( [ Nothing, Nothing, Nothing, Nothing ], Nothing )
 
                 DealingSecondCard firstCard ->
-                    [ Just ( firstCard, False ), Nothing, Nothing, Nothing ]
+                    ( [ Just firstCard, Nothing, Nothing, Nothing ], Nothing )
 
                 DealingThirdCard firstCard secondCard ->
-                    [ Just ( firstCard, False )
-                    , Just ( secondCard, False )
+                    ( [ Just firstCard
+                      , Just secondCard
+                      , Nothing
+                      , Nothing
+                      ]
                     , Nothing
-                    , Nothing
-                    ]
+                    )
 
                 DealingFourthCard firstCard secondCard thirdCard ->
-                    [ Just ( firstCard, False )
-                    , Just ( secondCard, False )
-                    , Just ( thirdCard, False )
+                    ( [ Just firstCard
+                      , Just secondCard
+                      , Just thirdCard
+                      , Nothing
+                      ]
                     , Nothing
-                    ]
+                    )
 
                 ReadyToPlay p ->
-                    List.map Just p.cards
+                    ( List.map Just p.cards, p.selectedCard )
 
                 FirstCardPlayed p ->
-                    List.map Just p.remaining
+                    ( List.map Just p.remaining, p.selectedCard )
 
                 SecondCardPlayed p ->
-                    List.map Just p.remaining
+                    ( List.map Just p.remaining, p.selectedCard )
 
                 ThirdCardPlayed p ->
-                    List.map Just p.remaining
+                    ( List.map Just p.remaining, p.selectedCard )
 
-        renderCard mC =
+        renderCard isSelected mC =
             mC
                 |> Maybe.map
-                    (\( c, isSelected ) ->
+                    (\c ->
                         div
                             [ onClick (SelectCard c)
                             , classList [ ( "scale-105 bg-blue-400 rounded-md drop-shadow-lg", isSelected ) ]
@@ -242,5 +251,5 @@ room roomState =
                     )
     in
     cards
-        |> List.map renderCard
+        |> List.map (\c -> renderCard (selectedCard == c) c)
         |> div [ class "flex gap-4" ]
