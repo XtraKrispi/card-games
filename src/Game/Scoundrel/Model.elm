@@ -1,0 +1,171 @@
+module Game.Scoundrel.Model exposing (..)
+
+import Cards.Logic exposing (fullDeck, isFaceCard, isRed)
+import Cards.Model exposing (Card, Deck, Rank(..), Suit(..))
+
+
+deck : Deck
+deck =
+    fullDeck
+        |> List.filter
+            (\c -> not (isRed c.suit && (isFaceCard c.rank || c.rank == Ace)))
+
+
+rankToNumber : Rank -> Int
+rankToNumber rank =
+    case rank of
+        Two ->
+            2
+
+        Three ->
+            3
+
+        Four ->
+            4
+
+        Five ->
+            5
+
+        Six ->
+            6
+
+        Seven ->
+            7
+
+        Eight ->
+            8
+
+        Nine ->
+            9
+
+        Ten ->
+            10
+
+        Jack ->
+            11
+
+        Queen ->
+            12
+
+        King ->
+            13
+
+        Ace ->
+            14
+
+
+toScoundrelCard : Cards.Model.Card -> ScoundrelCard
+toScoundrelCard ({ suit, rank } as card) =
+    case suit of
+        Spades ->
+            Monster { damage = rankToNumber rank, originalCard = card }
+
+        Clubs ->
+            Monster { damage = rankToNumber rank, originalCard = card }
+
+        Hearts ->
+            HealthPotion { health = rankToNumber rank, originalCard = card }
+
+        Diamonds ->
+            Weapon { damage = rankToNumber rank, originalCard = card }
+
+
+toCard : ScoundrelCard -> Card
+toCard s =
+    case s of
+        Monster { originalCard } ->
+            originalCard
+
+        Weapon { originalCard } ->
+            originalCard
+
+        HealthPotion { originalCard } ->
+            originalCard
+
+
+type ScoundrelCard
+    = Monster MonsterCard
+    | Weapon WeaponCard
+    | HealthPotion HealthPotionCard
+
+
+type alias MonsterCard =
+    { damage : Int, originalCard : Card }
+
+
+type alias WeaponCard =
+    { damage : Int, originalCard : Card }
+
+
+type alias HealthPotionCard =
+    { health : Int, originalCard : Card }
+
+
+type Model
+    = Initializing
+    | Initialized GameModel
+
+
+type Health
+    = Health Int
+
+
+toInt : Health -> Int
+toInt (Health i) =
+    i
+
+
+type alias GameModel =
+    { dungeon : Deck
+    , health : Health
+    , roomAvoided : Bool
+    , room : RoomState
+    , discardPile : Deck
+    , weapon : Maybe CurrentWeapon
+    , hasHealed : Bool
+    }
+
+
+type alias CurrentWeapon =
+    { weaponCard : WeaponCard, monsters : List MonsterCard }
+
+
+type RoomState
+    = NotStarted
+    | DealingFirstCard
+    | DealingSecondCard ScoundrelCard
+    | DealingThirdCard ScoundrelCard ScoundrelCard
+    | DealingFourthCard ScoundrelCard ScoundrelCard ScoundrelCard
+    | ReadyToPlay ReadyToPlayState
+    | FirstCardPlayed PlayedCardState
+    | SecondCardPlayed PlayedCardState
+    | ThirdCardPlayed PlayedCardState
+
+
+type alias ReadyToPlayState =
+    { cards : List ( ScoundrelCard, Bool )
+    }
+
+
+type alias PlayedCardState =
+    { played : ScoundrelCard, remaining : List ( ScoundrelCard, Bool ) }
+
+
+type Msg
+    = DeckShuffled Deck
+    | InitializedMsg GameMsg
+
+
+type GameMsg
+    = DealFirstCard
+    | DealSecondCard
+    | DealThirdCard
+    | DealFourthCard
+    | SkipRoom
+    | SelectCard ScoundrelCard
+    | PlayCard (Maybe MonsterBehavior)
+
+
+type MonsterBehavior
+    = BareHanded
+    | WithWeapon

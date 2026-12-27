@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+.felt-table {
+  background-color: #165b33;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 0),
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(255, 255, 255, 0.08),
+      rgba(0, 0, 0, 0.45) 85%
+    );
+  background-size:
+    6px 6px,
+    9px 9px,
+    100% 100%;
+  background-position:
+    0 0,
+    3px 4px,
+    0 0;
+}
