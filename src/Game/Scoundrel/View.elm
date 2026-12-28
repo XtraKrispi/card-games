@@ -196,8 +196,8 @@ room roomState =
                 NotStarted ->
                     ( [ Nothing, Nothing, Nothing, Nothing ], Nothing )
 
-                DealingFirstCard ->
-                    ( [ Nothing, Nothing, Nothing, Nothing ], Nothing )
+                DealingFirstCard mCard ->
+                    ( [ mCard, Nothing, Nothing, Nothing ], Nothing )
 
                 DealingSecondCard firstCard ->
                     ( [ Just firstCard, Nothing, Nothing, Nothing ], Nothing )

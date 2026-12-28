@@ -133,7 +133,7 @@ type alias CurrentWeapon =
 
 type RoomState
     = NotStarted
-    | DealingFirstCard
+    | DealingFirstCard (Maybe ScoundrelCard)
     | DealingSecondCard ScoundrelCard
     | DealingThirdCard ScoundrelCard ScoundrelCard
     | DealingFourthCard ScoundrelCard ScoundrelCard ScoundrelCard

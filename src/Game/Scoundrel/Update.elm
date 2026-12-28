@@ -11,18 +11,31 @@ gameUpdate : GameMsg -> GameModel -> ( GameModel, Cmd GameMsg )
 gameUpdate msg model =
     case msg of
         DealFirstCard ->
-            model.dungeon
-                |> deal
-                |> Maybe.map
-                    (\( card, newDungeon ) ->
-                        ( { model
-                            | dungeon = newDungeon
-                            , room = DealingSecondCard (toScoundrelCard card)
-                          }
-                        , Task.perform (always DealSecondCard) (Process.sleep 500)
-                        )
+            case model.room of
+                DealingFirstCard (Just card) ->
+                    ( { model
+                        | dungeon = model.dungeon
+                        , room = DealingSecondCard card
+                      }
+                    , Task.perform (always DealSecondCard) (Process.sleep 500)
                     )
-                |> Maybe.withDefault ( model, Cmd.none )
+
+                DealingFirstCard Nothing ->
+                    model.dungeon
+                        |> deal
+                        |> Maybe.map
+                            (\( card, newDungeon ) ->
+                                ( { model
+                                    | dungeon = newDungeon
+                                    , room = DealingSecondCard (toScoundrelCard card)
+                                  }
+                                , Task.perform (always DealSecondCard) (Process.sleep 500)
+                                )
+                            )
+                        |> Maybe.withDefault ( model, Cmd.none )
+
+                _ ->
+                    ( model, Cmd.none )
 
         DealSecondCard ->
             case model.room of
@@ -87,7 +100,7 @@ gameUpdate msg model =
                     ( { model
                         | roomAvoided = True
                         , dungeon = placeOnBottom (List.map toCard r.cards) model.dungeon
-                        , room = DealingFirstCard
+                        , room = DealingFirstCard Nothing
                         , hasHealed = False
                       }
                     , Task.perform (always DealFirstCard) (Process.sleep 500)
@@ -119,14 +132,17 @@ gameUpdate msg model =
 playCard model mBehavior =
     let
         applySelection card =
-            case card of
-                Monster mc ->
+            case ( model.room, card ) of
+                ( ReadyToPlay r, Monster mc ) ->
                     ( model, Cmd.none )
 
-                Weapon wc ->
+                ( ReadyToPlay r, Weapon wc ) ->
                     ( model, Cmd.none )
 
-                HealthPotion hp ->
+                ( ReadyToPlay r, HealthPotion hp ) ->
+                    ( model, Cmd.none )
+
+                _ ->
                     ( model, Cmd.none )
     in
     case model.room of

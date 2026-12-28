@@ -1,12 +1,11 @@
 module Game.Scoundrel exposing (..)
 
-import Cards.Logic exposing (deal, emptyDeck, placeOnBottom)
+import Cards.Logic exposing (emptyDeck)
 import Cards.Model exposing (Rank(..), Suit(..))
 import Game.Scoundrel.Model exposing (..)
 import Game.Scoundrel.Update exposing (gameUpdate)
 import Game.Scoundrel.View exposing (gameView)
 import Html exposing (Html, div)
-import List.Extra as LE
 import Process
 import Random
 import Random.List as Random
@@ -26,7 +25,7 @@ update msg model =
                 { dungeon = d
                 , health = Health 20
                 , roomAvoided = False
-                , room = DealingFirstCard
+                , room = DealingFirstCard Nothing
                 , discardPile = emptyDeck
                 , weapon = Nothing
                 , hasHealed = False
