@@ -2,6 +2,7 @@ module Game.Scoundrel.Update exposing (..)
 
 import Cards.Logic exposing (deal, placeOnBottom)
 import Game.Scoundrel.Model exposing (..)
+import Maybe.Extra exposing (values)
 import Process
 import Task
 
@@ -173,7 +174,7 @@ playCard model mBehavior =
                 ( ( ReadyToPlay r, Monster mc, Just WithWeapon ), Just weapon ) ->
                     if currentWeaponDamage weapon > mc.damage then
                         ( { model
-                            | room = FirstCardPlayed (transitionFromReady card r)
+                            | room = transitionFromReady card r
                             , weapon = Just { weapon | monsters = mc :: weapon.monsters }
                             , log = ("Attacked the monster with your weapon! Weapon is now worth " ++ String.fromInt (mc.damage - 1) ++ " damage.") :: model.log
                           }
@@ -186,7 +187,7 @@ playCard model mBehavior =
                 ( ( ReadyToPlay r, Monster mc, _ ), _ ) ->
                     ( { model
                         | discardPile = mc.originalCard :: model.discardPile
-                        , room = FirstCardPlayed (transitionFromReady card r)
+                        , room = transitionFromReady card r
                         , health = maxHealth (Health 0) (subtractHealth model.health (Health mc.damage))
                         , log = ("Monster attacked you for " ++ String.fromInt mc.damage ++ " damage!") :: model.log
                       }
@@ -200,7 +201,7 @@ playCard model mBehavior =
                                 { weaponCard = wc
                                 , monsters = []
                                 }
-                        , room = FirstCardPlayed (transitionFromReady card r)
+                        , room = transitionFromReady card r
                         , log = ("Equipped a " ++ String.fromInt wc.damage ++ " damage weapon") :: model.log
                       }
                     , Cmd.none
@@ -210,7 +211,7 @@ playCard model mBehavior =
                     if model.hasHealed then
                         ( { model
                             | discardPile = hp.originalCard :: model.discardPile
-                            , room = FirstCardPlayed (transitionFromReady card r)
+                            , room = transitionFromReady card r
                             , log = "You've already healed... discarding the health potion" :: model.log
                           }
                         , Cmd.none
@@ -220,24 +221,56 @@ playCard model mBehavior =
                         ( { model
                             | hasHealed = True
                             , discardPile = hp.originalCard :: model.discardPile
-                            , room = FirstCardPlayed (transitionFromReady card r)
+                            , room = transitionFromReady card r
                             , health = minHealth (Health 20) (addHealth hp.health model.health)
                             , log = ("You used the " ++ String.fromInt (toInt hp.health) ++ " health potion") :: model.log
                           }
                         , Cmd.none
                         )
 
+                ( ( FirstCardPlayed r, Monster mc, Just WithWeapon ), Just weapon ) ->
+                    if currentWeaponDamage weapon > mc.damage then
+                        ( { model
+                            | room = nextPlayedCardState card r |> Maybe.withDefault (FirstCardPlayed r)
+                            , weapon = Just { weapon | monsters = mc :: weapon.monsters }
+                            , log = ("Attacked the monster with your weapon! Weapon is now worth " ++ String.fromInt (mc.damage - 1) ++ " damage.") :: model.log
+                          }
+                        , Cmd.none
+                        )
+
+                    else
+                        ( model, Cmd.none )
+
+                ( ( FirstCardPlayed r, Monster mc, _ ), _ ) ->
+                    ( { model
+                        | discardPile = mc.originalCard :: model.discardPile
+                        , room = nextPlayedCardState card r |> Maybe.withDefault (FirstCardPlayed r)
+                        , health = maxHealth (Health 0) (subtractHealth model.health (Health mc.damage))
+                        , log = ("Monster attacked you for " ++ String.fromInt mc.damage ++ " damage!") :: model.log
+                      }
+                    , Cmd.none
+                    )
+
                 _ ->
                     ( model, Cmd.none )
-    in
-    case model.room of
-        ReadyToPlay r ->
-            r.selectedCard
-                |> Maybe.map applySelection
-                |> Maybe.withDefault ( model, Cmd.none )
 
-        _ ->
-            ( model, Cmd.none )
+        selected =
+            case model.room of
+                ReadyToPlay r ->
+                    r.selectedCard
+
+                FirstCardPlayed r ->
+                    r.selectedCard
+
+                SecondCardPlayed r ->
+                    r.selectedCard
+
+                _ ->
+                    Nothing
+    in
+    selected
+        |> Maybe.map applySelection
+        |> Maybe.withDefault ( model, Cmd.none )
 
 
 currentWeaponDamage : CurrentWeapon -> Int
@@ -251,66 +284,79 @@ currentWeaponDamage { weaponCard, monsters } =
             weaponCard.damage
 
 
-transitionFromReady : ScoundrelCard -> ReadyToPlayState -> PlayedCardState
+transitionFromReady : ScoundrelCard -> ReadyToPlayState -> RoomState
 transitionFromReady playedCard { firstCard, secondCard, thirdCard, fourthCard } =
-    { played = playedCard
-    , firstCard =
-        if playedCard == firstCard then
-            Nothing
+    FirstCardPlayed
+        { played = playedCard
+        , firstCard =
+            if playedCard == firstCard then
+                Nothing
 
-        else
-            Just firstCard
-    , secondCard =
-        if playedCard == secondCard then
-            Nothing
+            else
+                Just firstCard
+        , secondCard =
+            if playedCard == secondCard then
+                Nothing
 
-        else
-            Just secondCard
-    , thirdCard =
-        if playedCard == thirdCard then
-            Nothing
+            else
+                Just secondCard
+        , thirdCard =
+            if playedCard == thirdCard then
+                Nothing
 
-        else
-            Just thirdCard
-    , fourthCard =
-        if playedCard == fourthCard then
-            Nothing
+            else
+                Just thirdCard
+        , fourthCard =
+            if playedCard == fourthCard then
+                Nothing
 
-        else
-            Just fourthCard
-    , selectedCard = Nothing
-    }
+            else
+                Just fourthCard
+        , selectedCard = Nothing
+        }
 
 
-nextPlayedCardState : ScoundrelCard -> PlayedCardState -> PlayedCardState
+nextPlayedCardState : ScoundrelCard -> PlayedCardState -> Maybe RoomState
 nextPlayedCardState playedCard { firstCard, secondCard, thirdCard, fourthCard } =
-    { played = playedCard
-    , firstCard =
-        if Just playedCard == firstCard then
-            Nothing
+    let
+        model =
+            { played = playedCard
+            , firstCard =
+                if Just playedCard == firstCard then
+                    Nothing
 
-        else
-            firstCard
-    , secondCard =
-        if Just playedCard == secondCard then
-            Nothing
+                else
+                    firstCard
+            , secondCard =
+                if Just playedCard == secondCard then
+                    Nothing
 
-        else
-            secondCard
-    , thirdCard =
-        if Just playedCard == thirdCard then
-            Nothing
+                else
+                    secondCard
+            , thirdCard =
+                if Just playedCard == thirdCard then
+                    Nothing
 
-        else
-            thirdCard
-    , fourthCard =
-        if Just playedCard == fourthCard then
-            Nothing
+                else
+                    thirdCard
+            , fourthCard =
+                if Just playedCard == fourthCard then
+                    Nothing
 
-        else
-            fourthCard
-    , selectedCard = Nothing
-    }
+                else
+                    fourthCard
+            , selectedCard = Nothing
+            }
+    in
+    case List.length (values [ model.firstCard, model.secondCard, model.thirdCard, model.fourthCard ]) of
+        2 ->
+            Just (SecondCardPlayed model)
+
+        3 ->
+            Just (ThirdCardPlayed model)
+
+        _ ->
+            Nothing
 
 
 

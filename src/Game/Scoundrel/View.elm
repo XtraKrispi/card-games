@@ -194,7 +194,7 @@ healthSection : Health -> Html msg
 healthSection (Health health) =
     div [ class "w-full" ]
         [ div [ class "text-white" ] [ text ("HP: " ++ String.fromInt health) ]
-        , div [ class "w-full border" ]
+        , div [ class "w-full border bg-gray-200" ]
             [ let
                 hpCalc =
                     "calc(100% * " ++ String.fromInt health ++ " / 20)"
