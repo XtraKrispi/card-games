@@ -27,6 +27,14 @@ renderScoundrelCard scoundrelCard =
     div [ class "flex flex-col items-center" ] [ div [ class "text-white uppercase" ] [ text description ], renderCard (toCard scoundrelCard) ]
 
 
+renderWeapon : CurrentWeapon -> Html msg
+renderWeapon { weaponCard, monsters } =
+    (List.map (toCard << Monster) monsters ++ [ toCard (Weapon weaponCard) ])
+        |> List.reverse
+        |> List.indexedMap (\i c -> div [ class "absolute", style "transform" ("translateX(" ++ String.fromInt (20 * i) ++ "px)") ] [ renderCard c ])
+        |> div [ class "relative" ]
+
+
 gameView : GameModel -> Html GameMsg
 gameView model =
     div [ class "felt-table flex flex-col gap-4 items-center h-screen w-screen justify-center" ]
@@ -58,9 +66,9 @@ gameView model =
             , div [ class "w-1/2" ] [ healthSection model.health ]
             ]
         , actions model
-        , div [ class "absolute left-4 w-1/8 p-4" ]
+        , div [ class "absolute left-4 w-1/6" ]
             [ div [ class "text-white" ] [ text "Log" ]
-            , div [ class "bg-white h-24 scroll-auto overflow-auto rounded-md" ]
+            , div [ class "bg-white h-24 scroll-auto overflow-auto rounded-md p-4" ]
                 [ model.log
                     |> List.map (\s -> div [] [ text s ])
                     |> div []
@@ -75,6 +83,12 @@ actions model =
         selectedCard =
             case model.room of
                 ReadyToPlay r ->
+                    r.selectedCard
+
+                FirstCardPlayed r ->
+                    r.selectedCard
+
+                SecondCardPlayed r ->
                     r.selectedCard
 
                 _ ->
@@ -169,7 +183,7 @@ weaponSection mWeapon =
     div [ class "h-48 w-34.5" ]
         [ case mWeapon of
             Just w ->
-                div [] []
+                renderWeapon w
 
             Nothing ->
                 div [ class "text-white border border-dashed rounded-md h-full w-full flex justify-center items-center" ] [ text "No Weapon" ]
@@ -223,16 +237,22 @@ room roomState =
                     )
 
                 ReadyToPlay p ->
-                    ( List.map Just p.cards, p.selectedCard )
+                    ( [ Just p.firstCard
+                      , Just p.secondCard
+                      , Just p.thirdCard
+                      , Just p.fourthCard
+                      ]
+                    , p.selectedCard
+                    )
 
                 FirstCardPlayed p ->
-                    ( List.map Just p.remaining, p.selectedCard )
+                    ( [ p.firstCard, p.secondCard, p.thirdCard, p.fourthCard ], p.selectedCard )
 
                 SecondCardPlayed p ->
-                    ( List.map Just p.remaining, p.selectedCard )
+                    ( [ p.firstCard, p.secondCard, p.thirdCard, p.fourthCard ], p.selectedCard )
 
                 ThirdCardPlayed p ->
-                    ( List.map Just p.remaining, p.selectedCard )
+                    ( [ p.firstCard, p.secondCard, p.thirdCard, p.fourthCard ], p.selectedCard )
 
         renderCard isSelected mC =
             mC

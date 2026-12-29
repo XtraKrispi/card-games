@@ -164,13 +164,22 @@ type RoomState
 
 
 type alias ReadyToPlayState =
-    { cards : List ScoundrelCard
+    { firstCard : ScoundrelCard
+    , secondCard : ScoundrelCard
+    , thirdCard : ScoundrelCard
+    , fourthCard : ScoundrelCard
     , selectedCard : Maybe ScoundrelCard
     }
 
 
 type alias PlayedCardState =
-    { played : ScoundrelCard, remaining : List ScoundrelCard, selectedCard : Maybe ScoundrelCard }
+    { played : ScoundrelCard
+    , firstCard : Maybe ScoundrelCard
+    , secondCard : Maybe ScoundrelCard
+    , thirdCard : Maybe ScoundrelCard
+    , fourthCard : Maybe ScoundrelCard
+    , selectedCard : Maybe ScoundrelCard
+    }
 
 
 type Msg
