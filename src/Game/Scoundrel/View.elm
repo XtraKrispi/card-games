@@ -166,7 +166,7 @@ healthSection (Health health) =
                 hpCalc =
                     "calc(100% * " ++ String.fromInt health ++ " / 20)"
               in
-              div [ style "width" hpCalc, class "h-8 bg-red-600 p-2" ] []
+              div [ style "width" hpCalc, class "h-8 bg-red-600" ] []
             ]
         ]
 

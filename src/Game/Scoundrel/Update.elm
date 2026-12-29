@@ -114,7 +114,7 @@ gameUpdate msg model =
             ( { model | selectedCard = Just card }, Cmd.none )
 
         PlayCard behavior ->
-            ( playCard model behavior, Cmd.none )
+            playCard model behavior
 
 
 playCard model mBehavior =
@@ -170,7 +170,19 @@ playCard model mBehavior =
                 |> Maybe.map applySelection
                 |> Maybe.withDefault model
     in
-    newModel
+    case List.length (values [ newModel.card1, newModel.card2, newModel.card3, newModel.card4 ]) of
+        1 ->
+            ( { newModel
+                | log = "Room complete, next room" :: newModel.log
+                , roomAvoided = False
+                , hasHealed = False
+                , selectedCard = Nothing
+              }
+            , Task.perform (always DealFirstCard) (Process.sleep 500)
+            )
+
+        _ ->
+            ( { newModel | selectedCard = Nothing }, Cmd.none )
 
 
 removeCard : ScoundrelCard -> GameModel -> GameModel
