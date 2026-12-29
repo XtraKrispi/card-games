@@ -1,16 +1,18 @@
 module Game.Scoundrel.Update exposing (..)
 
-import Cards.Logic exposing (deal, placeOnBottom)
+import Cards.Logic exposing (deal, isEmpty, placeOnBottom)
 import Game.Scoundrel.Model exposing (..)
 import Maybe.Extra exposing (values)
 import Process
 import Task
 
 
-gameUpdate : GameMsg -> GameModel -> ( GameModel, Cmd GameMsg )
+gameUpdate : GameMsg -> GameModel -> ( GameModel, Cmd GameMsg, Bool )
 gameUpdate msg model =
     case msg of
         DealFirstCard ->
+            -- TODO : When dealing cards,
+            -- keep cards where they were instead of moving them to the front
             case [ model.card1, model.card2, model.card3, model.card4 ] |> values of
                 [ card ] ->
                     ( { model
@@ -20,6 +22,7 @@ gameUpdate msg model =
                         , card4 = Nothing
                       }
                     , Task.perform (always DealSecondCard) (Process.sleep 500)
+                    , False
                     )
 
                 [] ->
@@ -35,12 +38,13 @@ gameUpdate msg model =
                                     , card4 = Nothing
                                   }
                                 , Task.perform (always DealSecondCard) (Process.sleep 500)
+                                , False
                                 )
                             )
-                        |> Maybe.withDefault ( model, Cmd.none )
+                        |> Maybe.withDefault ( model, Cmd.none, False )
 
                 _ ->
-                    ( model, Cmd.none )
+                    ( model, Cmd.none, False )
 
         DealSecondCard ->
             model.dungeon
@@ -52,9 +56,10 @@ gameUpdate msg model =
                             , card2 = Just card
                           }
                         , Task.perform (always DealThirdCard) (Process.sleep 500)
+                        , False
                         )
                     )
-                |> Maybe.withDefault ( model, Cmd.none )
+                |> Maybe.withDefault ( model, Cmd.none, False )
 
         DealThirdCard ->
             model.dungeon
@@ -66,9 +71,10 @@ gameUpdate msg model =
                             , card3 = Just card
                           }
                         , Task.perform (always DealFourthCard) (Process.sleep 500)
+                        , False
                         )
                     )
-                |> Maybe.withDefault ( model, Cmd.none )
+                |> Maybe.withDefault ( model, Cmd.none, False )
 
         DealFourthCard ->
             model.dungeon
@@ -80,13 +86,14 @@ gameUpdate msg model =
                             , card4 = Just card
                           }
                         , Cmd.none
+                        , False
                         )
                     )
-                |> Maybe.withDefault ( model, Cmd.none )
+                |> Maybe.withDefault ( model, Cmd.none, False )
 
         SkipRoom ->
             if model.roomAvoided then
-                ( model, Cmd.none )
+                ( model, Cmd.none, False )
 
             else
                 ( { model
@@ -108,10 +115,11 @@ gameUpdate msg model =
                     , card4 = Nothing
                   }
                 , Task.perform (always DealFirstCard) (Process.sleep 500)
+                , False
                 )
 
         SelectCard card ->
-            ( { model | selectedCard = Just card }, Cmd.none )
+            ( { model | selectedCard = Just card }, Cmd.none, False )
 
         PlayCard behavior ->
             playCard model behavior
@@ -170,19 +178,44 @@ playCard model mBehavior =
                 |> Maybe.map applySelection
                 |> Maybe.withDefault model
     in
-    case List.length (values [ newModel.card1, newModel.card2, newModel.card3, newModel.card4 ]) of
-        1 ->
-            ( { newModel
-                | log = "Room complete, next room" :: newModel.log
-                , roomAvoided = False
-                , hasHealed = False
-                , selectedCard = Nothing
-              }
-            , Task.perform (always DealFirstCard) (Process.sleep 500)
-            )
+    if newModel.health == Health 0 then
+        ( { newModel
+            | log = "Game Over, you've died." :: newModel.log
+            , roomAvoided = False
+            , hasHealed = False
+            , selectedCard = Nothing
+          }
+        , Cmd.none
+        , True
+        )
 
-        _ ->
-            ( { newModel | selectedCard = Nothing }, Cmd.none )
+    else
+        case List.length (values [ newModel.card1, newModel.card2, newModel.card3, newModel.card4 ]) of
+            1 ->
+                if isEmpty newModel.dungeon then
+                    ( { newModel
+                        | log = "Game Over, you've won!" :: newModel.log
+                        , roomAvoided = False
+                        , hasHealed = False
+                        , selectedCard = Nothing
+                      }
+                    , Cmd.none
+                    , True
+                    )
+
+                else
+                    ( { newModel
+                        | log = "Room complete, next room" :: newModel.log
+                        , roomAvoided = False
+                        , hasHealed = False
+                        , selectedCard = Nothing
+                      }
+                    , Task.perform (always DealFirstCard) (Process.sleep 500)
+                    , False
+                    )
+
+            _ ->
+                ( { newModel | selectedCard = Nothing }, Cmd.none, False )
 
 
 removeCard : ScoundrelCard -> GameModel -> GameModel

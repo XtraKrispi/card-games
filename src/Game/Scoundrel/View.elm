@@ -35,8 +35,8 @@ renderWeapon { weaponCard, monsters } =
         |> div [ class "relative" ]
 
 
-gameView : GameModel -> Html GameMsg
-gameView model =
+gameView : Bool -> GameModel -> Html GameMsg
+gameView readonly model =
     div [ class "felt-table flex flex-col gap-4 items-center h-screen w-screen justify-center" ]
         [ div [ class "flex gap-4" ]
             [ div []
@@ -49,7 +49,7 @@ gameView model =
                         renderCardBack
                     ]
                 ]
-            , room model
+            , room readonly model
             , div []
                 [ div [ class "invisible" ] [ text "spacer" ]
                 , div [ class "h-48 w-34.5" ]
@@ -65,7 +65,11 @@ gameView model =
             [ weaponSection model.weapon
             , div [ class "w-1/2" ] [ healthSection model.health ]
             ]
-        , actions model
+        , if readonly then
+            text ""
+
+          else
+            actions model
         , div [ class "absolute left-4 w-1/6" ]
             [ div [ class "text-white" ] [ text "Log" ]
             , div [ class "bg-white h-24 scroll-auto overflow-auto rounded-md p-4" ]
@@ -171,18 +175,27 @@ healthSection (Health health) =
         ]
 
 
-room : GameModel -> Html GameMsg
-room model =
+room : Bool -> GameModel -> Html GameMsg
+room readonly model =
     let
         renderCard isSelected mC =
             mC
                 |> Maybe.map
                     (\c ->
                         div
-                            [ onClick (SelectCard c)
-                            , classList [ ( "scale-105 bg-blue-400 rounded-md drop-shadow-lg", isSelected ) ]
-                            , class "hover:scale-105 hover:cursor-pointer hover:drop-shadow-lg h-48 w-34.5 transition-all"
-                            ]
+                            ([ classList
+                                [ ( "scale-105 bg-blue-400 rounded-md drop-shadow-lg", isSelected )
+                                , ( "hover:scale-105 hover:cursor-pointer hover:drop-shadow-lg", not readonly )
+                                ]
+                             , class " h-48 w-34.5 transition-all"
+                             ]
+                                ++ (if readonly then
+                                        []
+
+                                    else
+                                        [ onClick (SelectCard c) ]
+                                   )
+                            )
                             [ renderScoundrelCard c ]
                     )
                 |> Maybe.withDefault

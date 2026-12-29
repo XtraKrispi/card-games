@@ -5,7 +5,8 @@ import Cards.Model exposing (Rank(..), Suit(..))
 import Game.Scoundrel.Model exposing (..)
 import Game.Scoundrel.Update exposing (gameUpdate)
 import Game.Scoundrel.View exposing (gameView)
-import Html exposing (Html, div)
+import Html exposing (Html, div, span, text)
+import Html.Attributes exposing (class)
 import Process
 import Random
 import Random.List as Random
@@ -45,10 +46,21 @@ update msg model =
         InitializedMsg msg_ ->
             case model of
                 Initialized mdl ->
-                    gameUpdate msg_ mdl |> Tuple.mapBoth Initialized (Cmd.map InitializedMsg)
+                    let
+                        ( updatedModel, cmd, isGameOver ) =
+                            gameUpdate msg_ mdl
+                    in
+                    if isGameOver then
+                        ( GameOver updatedModel, Cmd.map InitializedMsg cmd )
+
+                    else
+                        ( Initialized updatedModel, Cmd.map InitializedMsg cmd )
 
                 _ ->
                     ( model, Cmd.none )
+
+        GameOverMsg msg_ ->
+            ( model, Cmd.none )
 
 
 view : Model -> Html Msg
@@ -58,4 +70,13 @@ view model =
             div [] []
 
         Initialized gameModel ->
-            gameModel |> gameView |> Html.map InitializedMsg
+            div []
+                [ div [ class "hidden" ] []
+                , div [ class "transition-all" ] [ gameModel |> gameView False |> Html.map InitializedMsg ]
+                ]
+
+        GameOver gameModel ->
+            div []
+                [ div [ class "z-20 absolute h-screen w-screen flex items-center justify-center" ] [ span [ class "text-2xl bg-white p-4 rounded-md drop-shadow-md" ] [ text "Game Over" ] ]
+                , div [ class "transition-all blur-xs" ] [ gameModel |> gameView True |> Html.map GameOverMsg ]
+                ]

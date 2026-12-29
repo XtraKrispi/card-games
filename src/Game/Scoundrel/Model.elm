@@ -105,6 +105,7 @@ type alias HealthPotionCard =
 type Model
     = Initializing
     | Initialized GameModel
+    | GameOver GameModel
 
 
 type Health
@@ -190,6 +191,7 @@ type alias PlayedCardState =
 type Msg
     = DeckShuffled (Deck ScoundrelCard)
     | InitializedMsg GameMsg
+    | GameOverMsg GameMsg
 
 
 type GameMsg
