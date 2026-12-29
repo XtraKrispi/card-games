@@ -139,7 +139,11 @@ type alias GameModel =
     { dungeon : Deck
     , health : Health
     , roomAvoided : Bool
-    , room : RoomState
+    , card1 : Maybe ScoundrelCard
+    , card2 : Maybe ScoundrelCard
+    , card3 : Maybe ScoundrelCard
+    , card4 : Maybe ScoundrelCard
+    , selectedCard : Maybe ScoundrelCard
     , discardPile : Deck
     , weapon : Maybe CurrentWeapon
     , hasHealed : Bool

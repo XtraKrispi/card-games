@@ -49,7 +49,7 @@ gameView model =
                         renderCardBack
                     ]
                 ]
-            , room model.room
+            , room model
             , div []
                 [ div [ class "invisible" ] [ text "spacer" ]
                 , div [ class "h-48 w-34.5" ]
@@ -79,30 +79,13 @@ gameView model =
 
 actions : GameModel -> Html GameMsg
 actions model =
-    let
-        selectedCard =
-            case model.room of
-                ReadyToPlay r ->
-                    r.selectedCard
-
-                FirstCardPlayed r ->
-                    r.selectedCard
-
-                SecondCardPlayed r ->
-                    r.selectedCard
-
-                _ ->
-                    Nothing
-    in
     div [ class "absolute right-8 flex flex-col gap-2" ]
         (let
             skipRoomVisible =
-                case model.room of
-                    ReadyToPlay _ ->
-                        not model.roomAvoided
-
-                    _ ->
-                        False
+                [ model.card1, model.card2, model.card3, model.card4 ]
+                    |> ME.values
+                    |> List.length
+                    |> (\l -> l == 4 && not model.roomAvoided)
          in
          div [ class "text-right" ]
             [ button
@@ -115,14 +98,10 @@ actions model =
                 ]
                 [ text "Skip Room" ]
             ]
-            :: (case selectedCard of
+            :: (case model.selectedCard of
                     Just (Monster monsterCard) ->
                         [ button
-                            [ classList
-                                [ ( "opacity-0", ME.isNothing selectedCard )
-                                , ( "opacity-100", ME.isJust selectedCard )
-                                ]
-                            , class "text-white p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
+                            [ class "text-white p-2 opacity-100 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
                             , onClick (PlayCard (Just BareHanded))
                             ]
                             [ text "Fight this monster barehanded" ]
@@ -132,11 +111,7 @@ actions model =
                                     if currentWeaponDamage w >= monsterCard.damage then
                                         Just
                                             (button
-                                                [ classList
-                                                    [ ( "opacity-0", ME.isNothing selectedCard )
-                                                    , ( "opacity-100", ME.isJust selectedCard )
-                                                    ]
-                                                , class "text-white p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
+                                                [ class "text-white opacity-100 p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
                                                 , onClick (PlayCard (Just WithWeapon))
                                                 ]
                                                 [ text "Fight this monster with your weapon" ]
@@ -150,11 +125,7 @@ actions model =
 
                     Just (Weapon weaponCard) ->
                         [ button
-                            [ classList
-                                [ ( "opacity-0", ME.isNothing selectedCard )
-                                , ( "opacity-100", ME.isJust selectedCard )
-                                ]
-                            , class "text-white p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
+                            [ class "text-white opacity-100 p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
                             , onClick (PlayCard Nothing)
                             ]
                             [ text "Equip this weapon" ]
@@ -162,11 +133,7 @@ actions model =
 
                     Just (HealthPotion healthPotionCard) ->
                         [ button
-                            [ classList
-                                [ ( "opacity-0", ME.isNothing selectedCard )
-                                , ( "opacity-100", ME.isJust selectedCard )
-                                ]
-                            , class "text-white p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
+                            [ class "text-white opacity-100 p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
                             , onClick (PlayCard Nothing)
                             ]
                             [ text "Use this health potion" ]
@@ -204,56 +171,9 @@ healthSection (Health health) =
         ]
 
 
-room : RoomState -> Html GameMsg
-room roomState =
+room : GameModel -> Html GameMsg
+room model =
     let
-        ( cards, selectedCard ) =
-            case roomState of
-                NotStarted ->
-                    ( [ Nothing, Nothing, Nothing, Nothing ], Nothing )
-
-                DealingFirstCard mCard ->
-                    ( [ mCard, Nothing, Nothing, Nothing ], Nothing )
-
-                DealingSecondCard firstCard ->
-                    ( [ Just firstCard, Nothing, Nothing, Nothing ], Nothing )
-
-                DealingThirdCard firstCard secondCard ->
-                    ( [ Just firstCard
-                      , Just secondCard
-                      , Nothing
-                      , Nothing
-                      ]
-                    , Nothing
-                    )
-
-                DealingFourthCard firstCard secondCard thirdCard ->
-                    ( [ Just firstCard
-                      , Just secondCard
-                      , Just thirdCard
-                      , Nothing
-                      ]
-                    , Nothing
-                    )
-
-                ReadyToPlay p ->
-                    ( [ Just p.firstCard
-                      , Just p.secondCard
-                      , Just p.thirdCard
-                      , Just p.fourthCard
-                      ]
-                    , p.selectedCard
-                    )
-
-                FirstCardPlayed p ->
-                    ( [ p.firstCard, p.secondCard, p.thirdCard, p.fourthCard ], p.selectedCard )
-
-                SecondCardPlayed p ->
-                    ( [ p.firstCard, p.secondCard, p.thirdCard, p.fourthCard ], p.selectedCard )
-
-                ThirdCardPlayed p ->
-                    ( [ p.firstCard, p.secondCard, p.thirdCard, p.fourthCard ], p.selectedCard )
-
         renderCard isSelected mC =
             mC
                 |> Maybe.map
@@ -272,6 +192,6 @@ room roomState =
                         ]
                     )
     in
-    cards
-        |> List.map (\c -> renderCard (selectedCard == c) c)
+    [ model.card1, model.card2, model.card3, model.card4 ]
+        |> List.map (\c -> renderCard (model.selectedCard == c) c)
         |> div [ class "flex gap-4" ]
