@@ -131,15 +131,36 @@ gameUpdate msg model =
 
 playCard model mBehavior =
     let
-        applySelection card =
-            case ( model.room, card ) of
-                ( ReadyToPlay r, Monster mc ) ->
+        applySelection cards card =
+            case ( ( model.room, card, mBehavior ), model.weapon ) of
+                ( ( ReadyToPlay r, Monster mc, Just WithWeapon ), Just weapon ) ->
+                    if currentWeaponDamage weapon > mc.damage then
+                        ( { model
+                            | room =
+                                FirstCardPlayed
+                                    { played = card, remaining = cards, selectedCard = Nothing }
+                            , weapon = Just { weapon | monsters = mc :: weapon.monsters }
+                          }
+                        , Cmd.none
+                        )
+
+                    else
+                        ( model, Cmd.none )
+
+                ( ( ReadyToPlay r, Monster mc, _ ), _ ) ->
+                    ( { model
+                        | discardPile = mc.originalCard :: model.discardPile
+                        , room =
+                            FirstCardPlayed
+                                { played = card, remaining = cards, selectedCard = Nothing }
+                      }
+                    , Cmd.none
+                    )
+
+                ( ( ReadyToPlay r, Weapon wc, _ ), _ ) ->
                     ( model, Cmd.none )
 
-                ( ReadyToPlay r, Weapon wc ) ->
-                    ( model, Cmd.none )
-
-                ( ReadyToPlay r, HealthPotion hp ) ->
+                ( ( ReadyToPlay r, HealthPotion hp, _ ), _ ) ->
                     ( model, Cmd.none )
 
                 _ ->
@@ -148,8 +169,19 @@ playCard model mBehavior =
     case model.room of
         ReadyToPlay r ->
             r.selectedCard
-                |> Maybe.map applySelection
+                |> Maybe.map (applySelection r.cards)
                 |> Maybe.withDefault ( model, Cmd.none )
 
         _ ->
             ( model, Cmd.none )
+
+
+currentWeaponDamage : CurrentWeapon -> Int
+currentWeaponDamage { weaponCard, monsters } =
+    case monsters of
+        x :: _ ->
+            -- Only monsters with LESS damage can be fought
+            x.damage - 1
+
+        _ ->
+            weaponCard.damage

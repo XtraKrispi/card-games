@@ -3,6 +3,7 @@ module Game.Scoundrel.View exposing (..)
 import Cards.Logic exposing (isEmpty)
 import Cards.View exposing (renderCard, renderCardBack)
 import Game.Scoundrel.Model exposing (..)
+import Game.Scoundrel.Update exposing (currentWeaponDamage)
 import Html exposing (Html, button, div, text)
 import Html.Attributes exposing (class, classList, style)
 import Html.Events exposing (onClick)
@@ -111,25 +112,26 @@ actions model =
                             , onClick (PlayCard (Just BareHanded))
                             ]
                             [ text "Fight this monster barehanded" ]
-                        , case model.weapon of
-                            Just w ->
-                                -- Check if the weapon would work against this monster
-                                if w.weaponCard.damage >= monsterCard.damage then
-                                    button
-                                        [ classList
-                                            [ ( "opacity-0", ME.isNothing selectedCard )
-                                            , ( "opacity-100", ME.isJust selectedCard )
-                                            ]
-                                        , class "text-white p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
-                                        , onClick (PlayCard (Just WithWeapon))
-                                        ]
-                                        [ text "Fight this monster with your weapon" ]
+                        , model.weapon
+                            |> Maybe.andThen
+                                (\w ->
+                                    if currentWeaponDamage w >= monsterCard.damage then
+                                        Just
+                                            (button
+                                                [ classList
+                                                    [ ( "opacity-0", ME.isNothing selectedCard )
+                                                    , ( "opacity-100", ME.isJust selectedCard )
+                                                    ]
+                                                , class "text-white p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
+                                                , onClick (PlayCard (Just WithWeapon))
+                                                ]
+                                                [ text "Fight this monster with your weapon" ]
+                                            )
 
-                                else
-                                    text ""
-
-                            Nothing ->
-                                text ""
+                                    else
+                                        Nothing
+                                )
+                            |> Maybe.withDefault (text "")
                         ]
 
                     Just (Weapon weaponCard) ->
