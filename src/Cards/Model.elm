@@ -28,5 +28,5 @@ type alias Card =
     { rank : Rank, suit : Suit }
 
 
-type alias Deck =
-    List Card
+type alias Deck card =
+    List card

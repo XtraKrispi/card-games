@@ -29,7 +29,7 @@ gameUpdate msg model =
                             (\( card, newDungeon ) ->
                                 ( { model
                                     | dungeon = newDungeon
-                                    , card1 = Just (toScoundrelCard card)
+                                    , card1 = Just card
                                     , card2 = Nothing
                                     , card3 = Nothing
                                     , card4 = Nothing
@@ -49,7 +49,7 @@ gameUpdate msg model =
                     (\( card, newDungeon ) ->
                         ( { model
                             | dungeon = newDungeon
-                            , card2 = Just (toScoundrelCard card)
+                            , card2 = Just card
                           }
                         , Task.perform (always DealThirdCard) (Process.sleep 500)
                         )
@@ -63,7 +63,7 @@ gameUpdate msg model =
                     (\( card, newDungeon ) ->
                         ( { model
                             | dungeon = newDungeon
-                            , card3 = Just (toScoundrelCard card)
+                            , card3 = Just card
                           }
                         , Task.perform (always DealFourthCard) (Process.sleep 500)
                         )
@@ -77,7 +77,7 @@ gameUpdate msg model =
                     (\( card, newDungeon ) ->
                         ( { model
                             | dungeon = newDungeon
-                            , card4 = Just (toScoundrelCard card)
+                            , card4 = Just card
                           }
                         , Cmd.none
                         )
@@ -93,14 +93,12 @@ gameUpdate msg model =
                     | roomAvoided = True
                     , dungeon =
                         placeOnBottom
-                            (List.map toCard
-                                (values
-                                    [ model.card1
-                                    , model.card2
-                                    , model.card3
-                                    , model.card4
-                                    ]
-                                )
+                            (values
+                                [ model.card1
+                                , model.card2
+                                , model.card3
+                                , model.card4
+                                ]
                             )
                             model.dungeon
                     , hasHealed = False
@@ -116,7 +114,7 @@ gameUpdate msg model =
             ( { model | selectedCard = Just card }, Cmd.none )
 
         PlayCard behavior ->
-            playCard model behavior
+            ( playCard model behavior, Cmd.none )
 
 
 playCard model mBehavior =
@@ -125,61 +123,54 @@ playCard model mBehavior =
             case ( card, mBehavior, model.weapon ) of
                 ( Monster mc, Just WithWeapon, Just weapon ) ->
                     if currentWeaponDamage weapon > mc.damage then
-                        ( removeCard card
+                        removeCard card
                             { model
                                 | weapon =
                                     Just { weapon | monsters = mc :: weapon.monsters }
                                 , log = ("Attacked the monster with your weapon! Weapon is now worth " ++ String.fromInt (mc.damage - 1) ++ " damage.") :: model.log
                             }
-                        , Cmd.none
-                        )
 
                     else
-                        ( model, Cmd.none )
+                        model
 
                 ( Monster mc, _, _ ) ->
-                    ( removeCard card
+                    removeCard card
                         { model
-                            | discardPile = mc.originalCard :: model.discardPile
+                            | discardPile = Monster mc :: model.discardPile
                             , health = maxHealth (Health 0) (subtractHealth model.health (Health mc.damage))
                             , log = ("Monster attacked you for " ++ String.fromInt mc.damage ++ " damage!") :: model.log
                         }
-                    , Cmd.none
-                    )
 
                 ( Weapon wc, _, _ ) ->
-                    ( removeCard card
+                    removeCard card
                         { model
                             | weapon = Just { weaponCard = wc, monsters = [] }
                             , log = ("Equipped a " ++ String.fromInt wc.damage ++ " damage weapon") :: model.log
                         }
-                    , Cmd.none
-                    )
 
                 ( HealthPotion hp, _, _ ) ->
                     if model.hasHealed then
-                        ( removeCard card
+                        removeCard card
                             { model
-                                | discardPile = hp.originalCard :: model.discardPile
+                                | discardPile = HealthPotion hp :: model.discardPile
                                 , log = "You've already healed... discarding the health potion" :: model.log
                             }
-                        , Cmd.none
-                        )
 
                     else
-                        ( removeCard card
+                        removeCard card
                             { model
                                 | hasHealed = True
-                                , discardPile = hp.originalCard :: model.discardPile
+                                , discardPile = HealthPotion hp :: model.discardPile
                                 , health = minHealth (Health 20) (addHealth hp.health model.health)
                                 , log = ("You used the " ++ String.fromInt (toInt hp.health) ++ " health potion") :: model.log
                             }
-                        , Cmd.none
-                        )
+
+        newModel =
+            model.selectedCard
+                |> Maybe.map applySelection
+                |> Maybe.withDefault model
     in
-    model.selectedCard
-        |> Maybe.map applySelection
-        |> Maybe.withDefault ( model, Cmd.none )
+    newModel
 
 
 removeCard : ScoundrelCard -> GameModel -> GameModel

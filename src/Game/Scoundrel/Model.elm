@@ -4,11 +4,12 @@ import Cards.Logic exposing (fullDeck, isFaceCard, isRed)
 import Cards.Model exposing (Card, Deck, Rank(..), Suit(..))
 
 
-deck : Deck
+deck : Deck ScoundrelCard
 deck =
     fullDeck
         |> List.filter
             (\c -> not (isRed c.suit && (isFaceCard c.rank || c.rank == Ace)))
+        |> List.map toScoundrelCard
 
 
 rankToNumber : Rank -> Int
@@ -136,7 +137,7 @@ toInt (Health i) =
 
 
 type alias GameModel =
-    { dungeon : Deck
+    { dungeon : Deck ScoundrelCard
     , health : Health
     , roomAvoided : Bool
     , card1 : Maybe ScoundrelCard
@@ -144,7 +145,7 @@ type alias GameModel =
     , card3 : Maybe ScoundrelCard
     , card4 : Maybe ScoundrelCard
     , selectedCard : Maybe ScoundrelCard
-    , discardPile : Deck
+    , discardPile : Deck ScoundrelCard
     , weapon : Maybe CurrentWeapon
     , hasHealed : Bool
     , log : List String
@@ -187,7 +188,7 @@ type alias PlayedCardState =
 
 
 type Msg
-    = DeckShuffled Deck
+    = DeckShuffled (Deck ScoundrelCard)
     | InitializedMsg GameMsg
 
 

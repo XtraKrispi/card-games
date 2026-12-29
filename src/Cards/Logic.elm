@@ -13,14 +13,14 @@ ranks =
     [ Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten, Jack, Queen, King, Ace ]
 
 
-fullDeck : Deck
+fullDeck : Deck Card
 fullDeck =
     suits
         |> List.map (\s -> ranks |> List.map (\r -> { rank = r, suit = s }))
         |> List.concat
 
 
-emptyDeck : Deck
+emptyDeck : Deck card
 emptyDeck =
     []
 
@@ -54,7 +54,7 @@ isFaceCard rank =
             False
 
 
-deal : Deck -> Maybe ( Card, Deck )
+deal : Deck card -> Maybe ( card, Deck card )
 deal deck =
     case deck of
         [] ->
@@ -64,11 +64,11 @@ deal deck =
             Just ( x, xs )
 
 
-isEmpty : Deck -> Bool
+isEmpty : Deck card -> Bool
 isEmpty =
     List.isEmpty
 
 
-placeOnBottom : List Card -> Deck -> Deck
+placeOnBottom : List card -> Deck card -> Deck card
 placeOnBottom cards deck =
     deck ++ cards
