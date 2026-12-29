@@ -132,14 +132,19 @@ gameUpdate msg model =
 playCard model mBehavior =
     let
         applySelection cards card =
+            let
+                nextRoom =
+                    FirstCardPlayed
+                        { played = card, remaining = cards, selectedCard = Nothing }
+            in
             case ( ( model.room, card, mBehavior ), model.weapon ) of
                 ( ( ReadyToPlay r, Monster mc, Just WithWeapon ), Just weapon ) ->
                     if currentWeaponDamage weapon > mc.damage then
                         ( { model
                             | room =
-                                FirstCardPlayed
-                                    { played = card, remaining = cards, selectedCard = Nothing }
+                                nextRoom
                             , weapon = Just { weapon | monsters = mc :: weapon.monsters }
+                            , log = ("Attacked the monster with your weapon! Weapon is now worth " ++ String.fromInt (mc.damage - 1) ++ " damage.") :: model.log
                           }
                         , Cmd.none
                         )
@@ -151,17 +156,46 @@ playCard model mBehavior =
                     ( { model
                         | discardPile = mc.originalCard :: model.discardPile
                         , room =
-                            FirstCardPlayed
-                                { played = card, remaining = cards, selectedCard = Nothing }
+                            nextRoom
+                        , health = maxHealth (Health 0) (subtractHealth model.health (Health mc.damage))
+                        , log = ("Monster attacked you for " ++ String.fromInt mc.damage ++ " damage!") :: model.log
                       }
                     , Cmd.none
                     )
 
                 ( ( ReadyToPlay r, Weapon wc, _ ), _ ) ->
-                    ( model, Cmd.none )
+                    ( { model
+                        | weapon =
+                            Just
+                                { weaponCard = wc
+                                , monsters = []
+                                }
+                        , room = nextRoom
+                        , log = ("Equipped a " ++ String.fromInt wc.damage ++ " damage weapon") :: model.log
+                      }
+                    , Cmd.none
+                    )
 
                 ( ( ReadyToPlay r, HealthPotion hp, _ ), _ ) ->
-                    ( model, Cmd.none )
+                    if model.hasHealed then
+                        ( { model
+                            | discardPile = hp.originalCard :: model.discardPile
+                            , room = nextRoom
+                            , log = "You've already healed... discarding the health potion" :: model.log
+                          }
+                        , Cmd.none
+                        )
+
+                    else
+                        ( { model
+                            | hasHealed = True
+                            , discardPile = hp.originalCard :: model.discardPile
+                            , room = nextRoom
+                            , health = minHealth (Health 20) (addHealth hp.health model.health)
+                            , log = ("You used the " ++ String.fromInt (toInt hp.health) ++ " health potion") :: model.log
+                          }
+                        , Cmd.none
+                        )
 
                 _ ->
                     ( model, Cmd.none )

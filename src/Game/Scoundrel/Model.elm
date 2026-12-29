@@ -64,7 +64,7 @@ toScoundrelCard ({ suit, rank } as card) =
             Monster { damage = rankToNumber rank, originalCard = card }
 
         Hearts ->
-            HealthPotion { health = rankToNumber rank, originalCard = card }
+            HealthPotion { health = Health (rankToNumber rank), originalCard = card }
 
         Diamonds ->
             Weapon { damage = rankToNumber rank, originalCard = card }
@@ -98,7 +98,7 @@ type alias WeaponCard =
 
 
 type alias HealthPotionCard =
-    { health : Int, originalCard : Card }
+    { health : Health, originalCard : Card }
 
 
 type Model
@@ -108,6 +108,26 @@ type Model
 
 type Health
     = Health Int
+
+
+addHealth : Health -> Health -> Health
+addHealth (Health i) (Health j) =
+    Health (i + j)
+
+
+subtractHealth : Health -> Health -> Health
+subtractHealth (Health i) (Health j) =
+    Health (i - j)
+
+
+minHealth : Health -> Health -> Health
+minHealth (Health i) (Health j) =
+    Health (min i j)
+
+
+maxHealth : Health -> Health -> Health
+maxHealth (Health i) (Health j) =
+    Health (max i j)
 
 
 toInt : Health -> Int
