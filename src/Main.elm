@@ -3,6 +3,7 @@ module Main exposing (main)
 import Browser
 import Cards.Model exposing (Rank(..), Suit(..))
 import Cards.View exposing (renderCard)
+import Flags exposing (StaticUrls)
 import Game.Scoundrel as S
 import Game.Scoundrel.Model as S
 import Html exposing (..)
@@ -18,7 +19,7 @@ import Svg.Attributes as SA
 -- Regicide (https://www.regicidegame.com/site_files/33132/upload_files/RegicideRulesA4.pdf)
 
 
-main : Program () Model Msg
+main : Program StaticUrls Model Msg
 main =
     Browser.element
         { init = init
@@ -45,12 +46,13 @@ type Page
 
 type alias Model =
     { page : Page
+    , staticUrls : StaticUrls
     }
 
 
-init : () -> ( Model, Cmd Msg )
+init : StaticUrls -> ( Model, Cmd Msg )
 init flags =
-    ( { page = GameSelectionP }, Cmd.none )
+    ( { page = GameSelectionP, staticUrls = flags }, Cmd.none )
 
 
 type Msg
@@ -100,7 +102,7 @@ view model =
                     ]
 
             ScoundrelP scoundrelModel ->
-                Html.map ScoundrelGameMsg (S.view scoundrelModel)
+                Html.map ScoundrelGameMsg (S.view model.staticUrls scoundrelModel)
 
             RegicideP regicideModel ->
                 div [] []

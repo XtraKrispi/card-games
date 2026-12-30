@@ -2,6 +2,7 @@ module Cards.View exposing (..)
 
 import Cards.Logic exposing (isRed)
 import Cards.Model exposing (..)
+import Flags exposing (StaticUrls)
 import Html exposing (Html, div, text)
 import Html.Attributes exposing (attribute, class, style)
 import List.Extra as LE
@@ -80,22 +81,22 @@ startingRowForSuit suit =
 -}
 
 
-renderCardBack : Html msg
-renderCardBack =
+renderCardBack : StaticUrls -> Html msg
+renderCardBack urls =
     svg [ SA.height "100%", SA.width "100%", SA.viewBox "15 1087 238 332" ]
-        [ use [ attribute "href" "card-backs.svg" ] []
+        [ use [ attribute "href" urls.cardBackUrl ] []
         ]
 
 
-renderCard : Card -> Html msg
-renderCard { suit, rank } =
+renderCard : StaticUrls -> Card -> Html msg
+renderCard urls { suit, rank } =
     let
         viewBox =
             String.fromInt (startingColumnForRank rank) ++ " " ++ String.fromInt (startingRowForSuit suit) ++ " " ++ String.fromInt cardWidth ++ " " ++ String.fromInt cardHeight
     in
     div [ class "h-full w-full" ]
         [ svg [ SA.height "100%", SA.width "100%", SA.viewBox viewBox ]
-            [ use [ attribute "href" "card-fronts.svg" ] []
+            [ use [ attribute "href" urls.cardFrontUrl ] []
             ]
         ]
 

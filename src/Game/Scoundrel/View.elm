@@ -2,6 +2,7 @@ module Game.Scoundrel.View exposing (..)
 
 import Cards.Logic exposing (isEmpty)
 import Cards.View exposing (renderCard, renderCardBack)
+import Flags exposing (StaticUrls)
 import Game.Scoundrel.Model exposing (..)
 import Game.Scoundrel.Update exposing (currentWeaponDamage)
 import Html exposing (Html, button, div, text)
@@ -10,8 +11,8 @@ import Html.Events exposing (onClick)
 import Maybe.Extra as ME
 
 
-renderScoundrelCard : ScoundrelCard -> Html msg
-renderScoundrelCard scoundrelCard =
+renderScoundrelCard : StaticUrls -> ScoundrelCard -> Html msg
+renderScoundrelCard urls scoundrelCard =
     let
         description =
             case scoundrelCard of
@@ -24,19 +25,19 @@ renderScoundrelCard scoundrelCard =
                 HealthPotion h ->
                     "Health Potion"
     in
-    div [ class "flex flex-col items-center" ] [ div [ class "text-white uppercase" ] [ text description ], renderCard (toCard scoundrelCard) ]
+    div [ class "flex flex-col items-center" ] [ div [ class "text-white uppercase" ] [ text description ], renderCard urls (toCard scoundrelCard) ]
 
 
-renderWeapon : CurrentWeapon -> Html msg
-renderWeapon { weaponCard, monsters } =
+renderWeapon : StaticUrls -> CurrentWeapon -> Html msg
+renderWeapon urls { weaponCard, monsters } =
     (List.map (toCard << Monster) monsters ++ [ toCard (Weapon weaponCard) ])
         |> List.reverse
-        |> List.indexedMap (\i c -> div [ class "absolute", style "transform" ("translateX(" ++ String.fromInt (20 * i) ++ "px)") ] [ renderCard c ])
+        |> List.indexedMap (\i c -> div [ class "absolute", style "transform" ("translateX(" ++ String.fromInt (20 * i) ++ "px)") ] [ renderCard urls c ])
         |> div [ class "relative" ]
 
 
-gameView : Bool -> GameModel -> Html GameMsg
-gameView readonly model =
+gameView : StaticUrls -> Bool -> GameModel -> Html GameMsg
+gameView urls readonly model =
     div [ class "felt-table flex flex-col gap-4 items-center h-screen w-screen justify-center" ]
         [ div [ class "flex gap-4" ]
             [ div []
@@ -46,10 +47,10 @@ gameView readonly model =
                         div [ class "text-white border border-dashed rounded-md h-full w-full flex justify-center items-center" ] [ text "Dungeon" ]
 
                       else
-                        renderCardBack
+                        renderCardBack urls
                     ]
                 ]
-            , room readonly model
+            , room urls readonly model
             , div []
                 [ div [ class "invisible" ] [ text "spacer" ]
                 , div [ class "h-48 w-34.5" ]
@@ -57,12 +58,12 @@ gameView readonly model =
                         div [ class "text-white border border-dashed rounded-md h-full w-full flex justify-center items-center" ] [ text "Discard" ]
 
                       else
-                        renderCardBack
+                        renderCardBack urls
                     ]
                 ]
             ]
         , div [ class "flex flex-col items-center gap-4 w-full" ]
-            [ weaponSection model.weapon
+            [ weaponSection urls model.weapon
             , div [ class "w-1/2" ] [ healthSection model.health ]
             ]
         , if readonly then
@@ -149,12 +150,12 @@ actions model =
         )
 
 
-weaponSection : Maybe CurrentWeapon -> Html msg
-weaponSection mWeapon =
+weaponSection : StaticUrls -> Maybe CurrentWeapon -> Html msg
+weaponSection urls mWeapon =
     div [ class "h-48 w-34.5" ]
         [ case mWeapon of
             Just w ->
-                renderWeapon w
+                renderWeapon urls w
 
             Nothing ->
                 div [ class "text-white border border-dashed rounded-md h-full w-full flex justify-center items-center" ] [ text "No Weapon" ]
@@ -175,8 +176,8 @@ healthSection (Health health) =
         ]
 
 
-room : Bool -> GameModel -> Html GameMsg
-room readonly model =
+room : StaticUrls -> Bool -> GameModel -> Html GameMsg
+room urls readonly model =
     let
         renderCard isSelected mC =
             mC
@@ -196,7 +197,7 @@ room readonly model =
                                         [ onClick (SelectCard c) ]
                                    )
                             )
-                            [ renderScoundrelCard c ]
+                            [ renderScoundrelCard urls c ]
                     )
                 |> Maybe.withDefault
                     (div []

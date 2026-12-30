@@ -2,6 +2,7 @@ module Game.Scoundrel exposing (..)
 
 import Cards.Logic exposing (emptyDeck)
 import Cards.Model exposing (Rank(..), Suit(..))
+import Flags exposing (StaticUrls)
 import Game.Scoundrel.Model exposing (..)
 import Game.Scoundrel.Update exposing (gameUpdate)
 import Game.Scoundrel.View exposing (gameView)
@@ -63,8 +64,8 @@ update msg model =
             ( model, Cmd.none )
 
 
-view : Model -> Html Msg
-view model =
+view : StaticUrls -> Model -> Html Msg
+view urls model =
     case model of
         Initializing ->
             div [] []
@@ -72,11 +73,11 @@ view model =
         Initialized gameModel ->
             div []
                 [ div [ class "hidden" ] []
-                , div [ class "transition-all" ] [ gameModel |> gameView False |> Html.map InitializedMsg ]
+                , div [ class "transition-all" ] [ gameModel |> gameView urls False |> Html.map InitializedMsg ]
                 ]
 
         GameOver gameModel ->
             div []
                 [ div [ class "z-20 absolute h-screen w-screen flex items-center justify-center" ] [ span [ class "text-2xl bg-white p-4 rounded-md drop-shadow-md" ] [ text "Game Over" ] ]
-                , div [ class "transition-all blur-xs" ] [ gameModel |> gameView True |> Html.map GameOverMsg ]
+                , div [ class "transition-all blur-xs" ] [ gameModel |> gameView urls True |> Html.map GameOverMsg ]
                 ]
