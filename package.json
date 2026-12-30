@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "start": "cp static/* dist/ && parcel index.html"
+    "start": "cp static/* dist/ && parcel index.html",
+    "build": "cp static/* dist/ && parcel build index.html --public-url ./"
   },
   "keywords": [],
   "author": "",
