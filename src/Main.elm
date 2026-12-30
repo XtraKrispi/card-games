@@ -7,7 +7,7 @@ import Flags exposing (StaticUrls)
 import Game.Scoundrel as S
 import Game.Scoundrel.Model as S
 import Html exposing (..)
-import Html.Attributes exposing (attribute, class)
+import Html.Attributes exposing (attribute, class, src)
 import Html.Events exposing (onClick)
 import Svg exposing (svg, use)
 import Svg.Attributes as SA
@@ -97,7 +97,11 @@ view model =
         [ case model.page of
             GameSelectionP ->
                 div []
-                    [ button [ onClick (SelectGame Scoundrel) ] [ text "Scoundrel" ]
+                    [ div [ class "hidden" ]
+                        [ img [ src model.staticUrls.cardBackUrl ] []
+                        , div [] [ img [ src model.staticUrls.cardFrontUrl ] [] ]
+                        ]
+                    , button [ onClick (SelectGame Scoundrel) ] [ text "Scoundrel" ]
                     , button [ onClick (SelectGame Regicide) ] [ text "Regicide" ]
                     ]
 
