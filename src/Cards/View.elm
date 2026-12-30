@@ -83,7 +83,7 @@ startingRowForSuit suit =
 renderCardBack : Html msg
 renderCardBack =
     svg [ SA.height "100%", SA.width "100%", SA.viewBox "15 1087 238 332" ]
-        [ use [ attribute "href" "/card-backs.svg" ] []
+        [ use [ attribute "href" "card-backs.svg" ] []
         ]
 
 
@@ -95,7 +95,7 @@ renderCard { suit, rank } =
     in
     div [ class "h-full w-full" ]
         [ svg [ SA.height "100%", SA.width "100%", SA.viewBox viewBox ]
-            [ use [ attribute "href" "/card-fronts.svg" ] []
+            [ use [ attribute "href" "card-fronts.svg" ] []
             ]
         ]
 
