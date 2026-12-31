@@ -192,6 +192,8 @@ type Msg
     = DeckShuffled (Deck ScoundrelCard)
     | InitializedMsg GameMsg
     | GameOverMsg GameMsg
+    | PlayAgain
+    | GoHome
 
 
 type GameMsg

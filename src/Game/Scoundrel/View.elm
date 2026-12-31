@@ -16,13 +16,13 @@ renderScoundrelCard urls scoundrelCard =
     let
         description =
             case scoundrelCard of
-                Monster m ->
+                Monster _ ->
                     "Monster"
 
-                Weapon w ->
+                Weapon _ ->
                     "Weapon"
 
-                HealthPotion h ->
+                HealthPotion _ ->
                     "Health Potion"
     in
     div [ class "flex flex-col items-center" ] [ div [ class "text-white uppercase" ] [ text description ], renderCard urls (toCard scoundrelCard) ]
@@ -128,7 +128,7 @@ actions model =
                             |> Maybe.withDefault (text "")
                         ]
 
-                    Just (Weapon weaponCard) ->
+                    Just (Weapon _) ->
                         [ button
                             [ class "text-white opacity-100 p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
                             , onClick (PlayCard Nothing)
@@ -136,7 +136,7 @@ actions model =
                             [ text "Equip this weapon" ]
                         ]
 
-                    Just (HealthPotion healthPotionCard) ->
+                    Just (HealthPotion _) ->
                         [ button
                             [ class "text-white opacity-100 p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer"
                             , onClick (PlayCard Nothing)

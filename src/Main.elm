@@ -2,15 +2,12 @@ module Main exposing (main)
 
 import Browser
 import Cards.Model exposing (Rank(..), Suit(..))
-import Cards.View exposing (renderCard)
 import Flags exposing (StaticUrls)
 import Game.Scoundrel as S
 import Game.Scoundrel.Model as S
 import Html exposing (..)
-import Html.Attributes exposing (attribute, class, src)
+import Html.Attributes exposing (class, src)
 import Html.Events exposing (onClick)
-import Svg exposing (svg, use)
-import Svg.Attributes as SA
 
 
 
@@ -52,7 +49,11 @@ type alias Model =
 
 init : StaticUrls -> ( Model, Cmd Msg )
 init flags =
-    ( { page = GameSelectionP, staticUrls = flags }, Cmd.none )
+    ( { page = GameSelectionP
+      , staticUrls = flags
+      }
+    , Cmd.none
+    )
 
 
 type Msg
@@ -68,10 +69,15 @@ update msg model =
                 ( mdl, cmd ) =
                     S.init
             in
-            ( { model | page = ScoundrelP mdl }, Cmd.map ScoundrelGameMsg cmd )
+            ( { model | page = ScoundrelP mdl }
+            , Cmd.map ScoundrelGameMsg cmd
+            )
 
         SelectGame Regicide ->
             ( model, Cmd.none )
+
+        ScoundrelGameMsg S.GoHome ->
+            ( { model | page = GameSelectionP }, Cmd.none )
 
         ScoundrelGameMsg sMsg ->
             case model.page of
@@ -87,7 +93,7 @@ update msg model =
 
 
 subscriptions : Model -> Sub Msg
-subscriptions model =
+subscriptions _ =
     Sub.none
 
 
@@ -108,12 +114,6 @@ view model =
             ScoundrelP scoundrelModel ->
                 Html.map ScoundrelGameMsg (S.view model.staticUrls scoundrelModel)
 
-            RegicideP regicideModel ->
+            RegicideP _ ->
                 div [] []
         ]
-
-
-
-{-
-   <svg viewBox="0 948 238 332" width="238" height="332"><use xlink:href="/card-fronts.svg"></use></svg>
--}

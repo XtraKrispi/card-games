@@ -6,8 +6,9 @@ import Flags exposing (StaticUrls)
 import Game.Scoundrel.Model exposing (..)
 import Game.Scoundrel.Update exposing (gameUpdate)
 import Game.Scoundrel.View exposing (gameView)
-import Html exposing (Html, div, span, text)
+import Html exposing (Html, button, div, text)
 import Html.Attributes exposing (class)
+import Html.Events exposing (onClick)
 import Process
 import Random
 import Random.List as Random
@@ -60,7 +61,13 @@ update msg model =
                 _ ->
                     ( model, Cmd.none )
 
-        GameOverMsg msg_ ->
+        GameOverMsg _ ->
+            ( model, Cmd.none )
+
+        PlayAgain ->
+            init
+
+        GoHome ->
             ( model, Cmd.none )
 
 
@@ -72,12 +79,22 @@ view urls model =
 
         Initialized gameModel ->
             div []
-                [ div [ class "hidden" ] []
+                [ div [ class "z-20 absolute top-2 left-2" ] [ button [ onClick GoHome, class "text-white p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer" ] [ text "Go Home" ] ]
                 , div [ class "transition-all" ] [ gameModel |> gameView urls False |> Html.map InitializedMsg ]
                 ]
 
         GameOver gameModel ->
             div []
-                [ div [ class "z-20 absolute h-screen w-screen flex items-center justify-center" ] [ span [ class "text-2xl bg-white p-4 rounded-md drop-shadow-md" ] [ text "Game Over" ] ]
+                [ div [ class "z-20 absolute h-screen w-screen flex flex-col gap-2 items-center justify-center" ]
+                    [ div [ class "bg-white p-4 rounded-md drop-shadow-md flex flex-col gap-2" ]
+                        [ div [ class "text-2xl text-center" ]
+                            [ text "Game Over"
+                            ]
+                        , div [ class "flex gap-2" ]
+                            [ button [ onClick PlayAgain, class "text-white p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer" ] [ text "Play Again" ]
+                            , button [ onClick GoHome, class "text-white p-2 rounded-md bg-blue-600 hover:bg-blue-700 transition-all shadow-md active:shadow-none active:translate-y-0.5 cursor-pointer" ] [ text "Go Home" ]
+                            ]
+                        ]
+                    ]
                 , div [ class "transition-all blur-xs" ] [ gameModel |> gameView urls True |> Html.map GameOverMsg ]
                 ]
